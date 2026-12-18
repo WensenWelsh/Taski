@@ -6,6 +6,7 @@ void main() {
   testWidgets('Taski app renders all 4 tabs and filters tasks',
       (WidgetTester tester) async {
     await tester.pumpWidget(const TaskiApp());
+    await tester.pumpAndSettle();
 
     // Main screen
     expect(find.text('Rheka'), findsOneWidget);
@@ -38,20 +39,5 @@ void main() {
     expect(find.text('Account'), findsOneWidget);
     expect(find.text('Personal workspace'), findsOneWidget);
     expect(find.text('3 active tasks'), findsOneWidget);
-  });
-
-  testWidgets('Can add a new task from header button',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(const TaskiApp());
-
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), 'Mobile Dev');
-    await tester.tap(find.text('Add Task'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('5 tasks'), findsOneWidget);
-    expect(find.text('Mobile Dev'), findsOneWidget);
   });
 }

@@ -5,17 +5,15 @@ class TopHeader extends StatelessWidget {
   const TopHeader({
     super.key,
     required this.userName,
-    required this.onAddTap,
-    required this.onNotificationTap,
-    required this.onSearchTap,
-    this.hasUnreadNotifications = false,
+    this.onAddTap,
+    this.onNotificationTap,
+    this.onSearchTap,
   });
 
   final String userName;
-  final VoidCallback onAddTap;
-  final VoidCallback onNotificationTap;
-  final VoidCallback onSearchTap;
-  final bool hasUnreadNotifications;
+  final VoidCallback? onAddTap;
+  final VoidCallback? onNotificationTap;
+  final VoidCallback? onSearchTap;
 
   @override
   Widget build(BuildContext context) {
@@ -49,38 +47,20 @@ class TopHeader extends StatelessWidget {
         ),
         _HeaderIconButton(
           icon: Icons.add,
-          tooltip: 'Add task',
-          onTap: onAddTap,
+          tooltip: 'Add',
+          onTap: onAddTap ?? () {},
         ),
         const SizedBox(width: 10),
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            _HeaderIconButton(
-              icon: Icons.notifications_rounded,
-              tooltip: 'Notifications',
-              onTap: onNotificationTap,
-            ),
-            if (hasUnreadNotifications)
-              Positioned(
-                right: 2,
-                top: 2,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.highPriority,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-          ],
+        _HeaderIconButton(
+          icon: Icons.notifications_rounded,
+          tooltip: 'Notifications',
+          onTap: onNotificationTap ?? () {},
         ),
         const SizedBox(width: 10),
         _HeaderIconButton(
           icon: Icons.search_rounded,
-          tooltip: 'Search tasks',
-          onTap: onSearchTap,
+          tooltip: 'Search',
+          onTap: onSearchTap ?? () {},
         ),
       ],
     );

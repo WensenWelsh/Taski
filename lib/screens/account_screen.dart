@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animated_entrance.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({
@@ -52,9 +53,10 @@ class AccountScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
+        FadeSlideIn(
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(22),
@@ -113,6 +115,7 @@ class AccountScreen extends StatelessWidget {
                 ],
               ),
             ],
+          ),
           ),
         ),
         const SizedBox(height: 22),
@@ -274,12 +277,20 @@ class _PreferenceRow extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) => ScaleTransition(
+                scale: animation,
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+              child: Text(
+                value,
+                key: ValueKey(value),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],

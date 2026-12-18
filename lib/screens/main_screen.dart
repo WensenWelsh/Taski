@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animated_entrance.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({
@@ -97,6 +98,7 @@ class _MainScreenState extends State<MainScreen> {
           )
         else
           GridView.builder(
+            key: ValueKey(_selectedStatus),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: filtered.length,
@@ -108,9 +110,15 @@ class _MainScreenState extends State<MainScreen> {
             ),
             itemBuilder: (context, index) {
               final task = filtered[index];
-              return _PriorityTaskCard(
-                task: task,
-                onTap: () => widget.onTaskTap(task),
+              return FadeSlideIn(
+                key: ValueKey('${_selectedStatus?.name ?? 'all'}_${task.id}'),
+                delay: Duration(milliseconds: 45 * index),
+                child: BounceTap(
+                  onTap: () => widget.onTaskTap(task),
+                  child: _PriorityTaskCard(
+                    task: task,
+                  ),
+                ),
               );
             },
           ),
@@ -138,9 +146,12 @@ class _MainScreenState extends State<MainScreen> {
         ),
         const SizedBox(height: 10),
         if (upNext != null)
-          _UpNextCard(
-            task: upNext,
-            onTap: () => widget.onTaskTap(upNext),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 160),
+            child: BounceTap(
+              onTap: () => widget.onTaskTap(upNext),
+              child: _UpNextCard(task: upNext),
+            ),
           ),
       ],
     );
@@ -209,11 +220,9 @@ class _StatusFilterRow extends StatelessWidget {
 class _PriorityTaskCard extends StatelessWidget {
   const _PriorityTaskCard({
     required this.task,
-    required this.onTap,
   });
 
   final TaskItem task;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -221,9 +230,7 @@ class _PriorityTaskCard extends StatelessWidget {
       clipper: _TicketCardClipper(),
       child: Material(
         color: task.priority.color,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
+        child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +299,6 @@ class _PriorityTaskCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
       ),
     );
   }
@@ -344,21 +350,16 @@ class _TicketCardClipper extends CustomClipper<Path> {
 class _UpNextCard extends StatelessWidget {
   const _UpNextCard({
     required this.task,
-    required this.onTap,
   });
 
   final TaskItem task;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
+      child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
@@ -413,7 +414,6 @@ class _UpNextCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }

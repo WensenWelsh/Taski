@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animated_entrance.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({
@@ -211,7 +212,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           }
                         : null,
                     child: Center(
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
                         width: 32,
                         height: 32,
                         alignment: Alignment.center,
@@ -288,12 +291,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
           )
         else
-          ...monthTasks.map(
-            (task) => Padding(
+          ...monthTasks.asMap().entries.map(
+            (entry) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _DeadlineCard(
-                task: task,
-                onTap: () => widget.onTaskTap(task),
+              child: FadeSlideIn(
+                delay: Duration(milliseconds: 45 * entry.key),
+                child: BounceTap(
+                  onTap: () => widget.onTaskTap(entry.value),
+                  child: _DeadlineCard(task: entry.value),
+                ),
               ),
             ),
           ),
@@ -305,21 +311,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 class _DeadlineCard extends StatelessWidget {
   const _DeadlineCard({
     required this.task,
-    required this.onTap,
   });
 
   final TaskItem task;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
+      child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
@@ -386,7 +387,6 @@ class _DeadlineCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }

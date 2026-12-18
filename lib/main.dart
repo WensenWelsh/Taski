@@ -6,7 +6,6 @@ import 'screens/schedule_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
-import 'widgets/task_sheets.dart';
 import 'widgets/top_header.dart';
 
 void main() {
@@ -38,52 +37,16 @@ class _TaskiHomeShellState extends State<TaskiHomeShell> {
   static const String _userName = 'Rheka';
 
   int _currentTab = 0;
-  List<TaskItem> _tasks = TaskItem.initialTasks();
+  final List<TaskItem> _tasks = TaskItem.initialTasks();
   bool _notificationsEnabled = true;
   bool _weekStartsOnMonday = true;
-
-  int get _nextTaskNumber {
-    if (_tasks.isEmpty) return 1;
-    final maxNum =
-        _tasks.map((t) => t.number).reduce((a, b) => a > b ? a : b);
-    return maxNum + 1;
-  }
-
-  void _addTask(TaskItem task) {
-    setState(() {
-      _tasks = [..._tasks, task];
-    });
-  }
-
-  void _updateTask(TaskItem updated) {
-    setState(() {
-      _tasks = _tasks
-          .map((t) => t.id == updated.id ? updated : t)
-          .toList();
-    });
-  }
-
-  void _deleteTask(String id) {
-    setState(() {
-      _tasks = _tasks.where((t) => t.id != id).toList();
-    });
-  }
-
-  void _openTaskDetail(TaskItem task) {
-    showTaskDetailSheet(
-      context: context,
-      task: task,
-      onUpdate: _updateTask,
-      onDelete: _deleteTask,
-    );
-  }
 
   Widget _buildBody() {
     switch (_currentTab) {
       case 0:
         return MainScreen(
           tasks: _tasks,
-          onTaskTap: _openTaskDetail,
+          onTaskTap: (_) {},
         );
       case 1:
         return StatisticsScreen(tasks: _tasks);
@@ -91,7 +54,7 @@ class _TaskiHomeShellState extends State<TaskiHomeShell> {
         return ScheduleScreen(
           tasks: _tasks,
           weekStartsOnMonday: _weekStartsOnMonday,
-          onTaskTap: _openTaskDetail,
+          onTaskTap: (_) {},
         );
       case 3:
         return AccountScreen(
@@ -113,9 +76,6 @@ class _TaskiHomeShellState extends State<TaskiHomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final hasUnread = _notificationsEnabled &&
-        _tasks.any((t) => t.status != TaskStatus.done);
-
     return Scaffold(
       extendBody: true,
       body: SafeArea(
@@ -125,28 +85,25 @@ class _TaskiHomeShellState extends State<TaskiHomeShell> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TopHeader(
-                userName: _userName,
-                hasUnreadNotifications: hasUnread,
-                onAddTap: () => showAddTaskSheet(
-                  context: context,
-                  nextNumber: _nextTaskNumber,
-                  onAdd: _addTask,
-                ),
-                onNotificationTap: () => showNotificationsSheet(
-                  context: context,
-                  tasks: _tasks,
-                  notificationsEnabled: _notificationsEnabled,
-                ),
-                onSearchTap: () => showSearchTasksSheet(
-                  context: context,
-                  tasks: _tasks,
-                  onSelectTask: _openTaskDetail,
-                ),
-              ),
+              const TopHeader(userName: _userName),
               const SizedBox(height: 18),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final offsetAnimation = Tween<Offset>(
+                    begin: const Offset(0, 0.03),
+                    end: Offset.zero,
+                  ).animate(animation);
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: offsetAnimation,
+                      child: child,
+                    ),
+                  );
+                },
                 child: KeyedSubtree(
                   key: ValueKey(_currentTab),
                   child: _buildBody(),

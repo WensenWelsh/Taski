@@ -62,12 +62,17 @@ class FloatingNavBar extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    isSelected ? item.activeIcon : item.inactiveIcon,
-                    color: isSelected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.65),
-                    size: 24,
+                  AnimatedScale(
+                    scale: isSelected ? 1.14 : 1.0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutBack,
+                    child: Icon(
+                      isSelected ? item.activeIcon : item.inactiveIcon,
+                      color: isSelected
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.65),
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   AnimatedContainer(
