@@ -1,30 +1,57 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:taski/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Taski app renders all 4 tabs and filters tasks',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const TaskiApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Main screen
+    expect(find.text('Rheka'), findsOneWidget);
+    expect(find.text('Task Priority'), findsOneWidget);
+    expect(find.text('4 tasks'), findsOneWidget);
+    expect(find.text('Object Oriented'), findsWidgets);
 
-    // Tap the '+' icon and trigger a frame.
+    // Filter by Done
+    await tester.tap(find.text('Done').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 task'), findsOneWidget);
+    expect(find.text('HCI'), findsOneWidget);
+
+    // Switch to Statistics tab
+    await tester.tap(find.byIcon(Icons.pie_chart_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+    expect(find.text('1 of 4'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+
+    // Switch to Schedule tab
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+
+    // Switch to Account tab
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Personal workspace'), findsOneWidget);
+    expect(find.text('3 active tasks'), findsOneWidget);
+  });
+
+  testWidgets('Can add a new task from header button',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const TaskiApp());
+
     await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Mobile Dev');
+    await tester.tap(find.text('Add Task'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 tasks'), findsOneWidget);
+    expect(find.text('Mobile Dev'), findsOneWidget);
   });
 }
