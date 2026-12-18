@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
+import '../../main.dart';
 import '../../widgets/animated_entrance.dart';
 import '../../widgets/auth_input_field.dart';
 import '../../widgets/sheet_drag_handle.dart';
@@ -47,6 +48,12 @@ class _LoginScreenState extends State<LoginScreen> {
       subtitle: 'Ready to organize your tasks today?',
       buttonLabel: 'Let’s Go',
       mascotAsset: AppAssets.mascotOpening,
+    );
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      TaskiPageRoute<void>(
+        builder: (_) => TaskiHomeShell(userName: username),
+      ),
     );
   }
 

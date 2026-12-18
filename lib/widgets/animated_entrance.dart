@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Smooth cross-fade + vertical glide page transition between auth screens.
+/// Smooth cross-fade + vertical glide page transition between screens.
 class TaskiPageRoute<T> extends PageRouteBuilder<T> {
   TaskiPageRoute({required WidgetBuilder builder})
       : super(
@@ -32,7 +32,7 @@ class TaskiPageRoute<T> extends PageRouteBuilder<T> {
         );
 }
 
-/// Staggered fade + subtle slide-up entrance animation.
+/// Staggered fade + subtle slide-up entrance animation (auth screens).
 class FadeSlideEntrance extends StatefulWidget {
   const FadeSlideEntrance({
     super.key,
@@ -293,6 +293,272 @@ class _ShakeOnTriggerState extends State<ShakeOnTrigger>
         final double decay = 1.0 - progress;
         final double dx = math.sin(progress * math.pi * 6) * 8.0 * decay;
         return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+    );
+  }
+}
+
+/// Staggered fade + slide-in + optional subtle scale entrance used by Main / Statistics / Schedule / Account screens.
+class FadeSlideIn extends StatefulWidget {
+  const FadeSlideIn({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.duration = const Duration(milliseconds: 460),
+    this.offset = const Offset(0, 16),
+    this.beginScale = 0.97,
+    this.curve = Curves.easeOutQuart,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+  final Offset offset;
+  final double beginScale;
+  final Curve curve;
+
+  @override
+  State<FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacity;
+  late final Animation<Offset> _slide;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+    final CurvedAnimation curved = CurvedAnimation(
+      parent: _controller,
+      curve: widget.curve,
+    );
+    _opacity = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.72, curve: Curves.easeOut),
+      ),
+    );
+    _slide = Tween<Offset>(begin: widget.offset, end: Offset.zero).animate(
+      curved,
+    );
+    _scale = Tween<double>(begin: widget.beginScale, end: 1.0).animate(curved);
+
+    if (widget.delay == Duration.zero) {
+      _controller.forward();
+    } else {
+      Future<void>.delayed(widget.delay, () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (BuildContext context, Widget? child) {
+        return Opacity(
+          opacity: _opacity.value,
+          child: Transform.translate(
+            offset: _slide.value,
+            child: Transform.scale(
+              scale: _scale.value,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Tactile press scale animation with springy release for cards & buttons.
+class BounceTap extends StatefulWidget {
+  const BounceTap({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.scaleDown = 0.965,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final double scaleDown;
+
+  @override
+  State<BounceTap> createState() => _BounceTapState();
+}
+
+class _BounceTapState extends State<BounceTap> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? widget.scaleDown : 1.0,
+        duration: Duration(milliseconds: _pressed ? 110 : 220),
+        curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Smooth animated integer counter for metrics and stats cards.
+class AnimatedCountText extends StatelessWidget {
+  const AnimatedCountText({
+    super.key,
+    required this.value,
+    this.style,
+    this.prefix = '',
+    this.suffix = '',
+    this.duration = const Duration(milliseconds: 650),
+    this.textAlign,
+  });
+
+  final int value;
+  final TextStyle? style;
+  final String prefix;
+  final String suffix;
+  final Duration duration;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: value.toDouble()),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double animatedValue, _) {
+        return Text(
+          '$prefix${animatedValue.round()}$suffix',
+          textAlign: textAlign,
+          style: style,
+        );
+      },
+    );
+  }
+}
+
+/// Elegant purple hero card with slow subtle ambient light glow (Statistics & Account).
+class AmbientPurpleCard extends StatefulWidget {
+  const AmbientPurpleCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.borderRadius = 22,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+
+  @override
+  State<AmbientPurpleCard> createState() => _AmbientPurpleCardState();
+}
+
+class _AmbientPurpleCardState extends State<AmbientPurpleCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _glowController;
+
+  @override
+  void initState() {
+    super.initState();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _glowController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _glowController,
+      child: Padding(padding: widget.padding, child: widget.child),
+      builder: (BuildContext context, Widget? child) {
+        final double t = Curves.easeInOutSine.transform(_glowController.value);
+        return Container(
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                Color(0xFF724AF7),
+                Color(0xFF6338F5),
+                Color(0xFF5329E2),
+              ],
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: const Color(0xFF6338F5).withValues(alpha: 0.28),
+                blurRadius: 22,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: <Widget>[
+              Positioned(
+                right: -28 + t * 14,
+                top: -32 + t * 8,
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.08 + t * 0.04),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: -24 - t * 8,
+                bottom: -36 + t * 10,
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.06 + (1 - t) * 0.03),
+                  ),
+                ),
+              ),
+              ?child,
+            ],
+          ),
+        );
       },
     );
   }
