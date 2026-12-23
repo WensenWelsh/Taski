@@ -1,121 +1,302 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/task_model.dart';
+import 'screens/account_screen.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/auth/opening_screen.dart';
+import 'screens/auth/register_screen.dart';
+import 'screens/main_screen.dart';
+import 'screens/notification_screen.dart';
+import 'screens/schedule_screen.dart';
+import 'screens/search_screen.dart';
+import 'screens/statistics_screen.dart';
+import 'screens/task_form_sheet.dart';
+import 'theme/app_theme.dart';
+import 'widgets/animated_entrance.dart';
+import 'widgets/floating_nav_bar.dart';
+import 'widgets/top_header.dart';
+
 void main() {
-  runApp(const MyApp());
+  runApp(const TaskiApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class TaskiApp extends StatelessWidget {
+  const TaskiApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'Taski',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      home: const OpeningScreen(),
+      routes: <String, WidgetBuilder>{
+        OpeningScreen.routeName: (_) => const OpeningScreen(),
+        LoginScreen.routeName: (_) => const LoginScreen(),
+        RegisterScreen.routeName: (_) => const RegisterScreen(),
+        TaskiHomeShell.routeName: (_) => const TaskiHomeShell(),
+      },
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class TaskiHomeShell extends StatefulWidget {
+  const TaskiHomeShell({
+    super.key,
+    this.userName = 'Rheka',
+  });
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+  static const String routeName = '/home';
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+  final String userName;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<TaskiHomeShell> createState() => _TaskiHomeShellState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _TaskiHomeShellState extends State<TaskiHomeShell> {
+  int _currentTab = 0;
+  int _previousTab = 0;
+  final List<TaskItem> _tasks = TaskItem.initialTasks();
+  final Set<String> _readNotificationIds = <String>{};
+  bool _notificationsEnabled = true;
+  bool _weekStartsOnMonday = true;
 
-  void _incrementCounter() {
+  void _selectTab(int index) {
+    if (index == _currentTab) return;
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _previousTab = _currentTab;
+      _currentTab = index;
     });
+  }
+
+  String get _displayName {
+    final String trimmed = widget.userName.trim();
+    return trimmed.isEmpty ? 'Rheka' : trimmed;
+  }
+
+  int get _nextTaskNumber {
+    if (_tasks.isEmpty) return 1;
+    final int maxNum = _tasks
+        .map((TaskItem t) => t.number)
+        .reduce((int a, int b) => a > b ? a : b);
+    return maxNum + 1;
+  }
+
+  Future<void> _openAddTask() async {
+    final TaskFormResult? result = await Navigator.of(context).push<TaskFormResult>(
+      TaskiPageRoute<TaskFormResult>(
+        builder: (_) => TaskFormScreen(
+          userName: _displayName,
+          nextNumber: _nextTaskNumber,
+          onOpenNotifications: () {
+            Navigator.of(context).pop();
+            _openNotifications();
+          },
+          onOpenSearch: () {
+            Navigator.of(context).pop();
+            _openSearch();
+          },
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    if (result.type == TaskFormResultType.save && result.task != null) {
+      setState(() => _tasks.add(result.task!));
+    }
+  }
+
+  Future<void> _openEditTask(TaskItem task) async {
+    final TaskFormResult? result = await Navigator.of(context).push<TaskFormResult>(
+      TaskiPageRoute<TaskFormResult>(
+        builder: (_) => TaskFormScreen(
+          userName: _displayName,
+          existingTask: task,
+          onOpenNotifications: () {
+            Navigator.of(context).pop();
+            _openNotifications();
+          },
+          onOpenSearch: () {
+            Navigator.of(context).pop();
+            _openSearch();
+          },
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(() {
+      if (result.type == TaskFormResultType.remove) {
+        _tasks.removeWhere((TaskItem t) => t.id == task.id);
+        _readNotificationIds.remove(task.id);
+      } else if (result.type == TaskFormResultType.save &&
+          result.task != null) {
+        final int idx = _tasks.indexWhere((TaskItem t) => t.id == task.id);
+        if (idx != -1) {
+          _tasks[idx] = result.task!;
+        }
+      }
+    });
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push<void>(
+      TaskiPageRoute<void>(
+        builder: (_) => NotificationScreen(
+          userName: _displayName,
+          tasks: List<TaskItem>.from(_tasks),
+          readIds: _readNotificationIds,
+          onMarkAllRead: () {
+            setState(() {
+              _readNotificationIds.addAll(_tasks.map((TaskItem t) => t.id));
+            });
+          },
+          onMarkRead: (String id) {
+            setState(() => _readNotificationIds.add(id));
+          },
+          onTaskTap: _openEditTask,
+          onOpenAdd: () {
+            Navigator.of(context).pop();
+            _openAddTask();
+          },
+          onOpenSearch: () {
+            Navigator.of(context).pop();
+            _openSearch();
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openSearch() {
+    Navigator.of(context).push<void>(
+      TaskiPageRoute<void>(
+        builder: (_) => SearchScreen(
+          userName: _displayName,
+          tasks: List<TaskItem>.from(_tasks),
+          onTaskTap: _openEditTask,
+          onOpenAdd: () {
+            Navigator.of(context).pop();
+            _openAddTask();
+          },
+          onOpenNotifications: () {
+            Navigator.of(context).pop();
+            _openNotifications();
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    switch (_currentTab) {
+      case 0:
+        return MainScreen(
+          tasks: _tasks,
+          onTaskTap: _openEditTask,
+        );
+      case 1:
+        return StatisticsScreen(tasks: _tasks);
+      case 2:
+        return ScheduleScreen(
+          tasks: _tasks,
+          weekStartsOnMonday: _weekStartsOnMonday,
+          onTaskTap: _openEditTask,
+        );
+      case 3:
+        return AccountScreen(
+          userName: _displayName,
+          tasks: _tasks,
+          notificationsEnabled: _notificationsEnabled,
+          weekStartsOnMonday: _weekStartsOnMonday,
+          onToggleNotifications: () {
+            setState(() => _notificationsEnabled = !_notificationsEnabled);
+          },
+          onToggleWeekStart: () {
+            setState(() => _weekStartsOnMonday = !_weekStartsOnMonday);
+          },
+        );
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 104),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              TopHeader(
+                userName: _displayName,
+                onAddTap: _openAddTask,
+                onNotificationTap: _openNotifications,
+                onSearchTap: _openSearch,
+              ),
+              const SizedBox(height: 18),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOutQuart,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder:
+                    (Widget? currentChild, List<Widget> previousChildren) {
+                  return Stack(
+                    alignment: Alignment.topLeft,
+                    children: <Widget>[
+                      ...previousChildren,
+                      ?currentChild,
+                    ],
+                  );
+                },
+                transitionBuilder:
+                    (Widget child, Animation<double> animation) {
+                  final bool isIncoming =
+                      child.key == ValueKey<int>(_currentTab);
+                  final double direction =
+                      _currentTab >= _previousTab ? 1.0 : -1.0;
+                  final Offset beginOffset = isIncoming
+                      ? Offset(0.055 * direction, 0.0)
+                      : Offset(-0.04 * direction, 0.0);
+
+                  final Animation<Offset> offsetAnimation = Tween<Offset>(
+                    begin: beginOffset,
+                    end: Offset.zero,
+                  ).animate(animation);
+                  final Animation<double> scaleAnimation = Tween<double>(
+                    begin: 0.985,
+                    end: 1.0,
+                  ).animate(animation);
+
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: offsetAnimation,
+                      child: ScaleTransition(
+                        scale: scaleAnimation,
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+                child: KeyedSubtree(
+                  key: ValueKey<int>(_currentTab),
+                  child: _buildBody(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: FloatingNavBar(
+          currentIndex: _currentTab,
+          onTap: _selectTab,
+        ),
       ),
     );
   }
