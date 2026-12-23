@@ -5,16 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'animated_entrance.dart';
 
+enum HeaderAction { none, add, notifications, search }
+
 class TopHeader extends StatefulWidget {
   const TopHeader({
     super.key,
     required this.userName,
+    this.activeAction = HeaderAction.none,
     this.onAddTap,
     this.onNotificationTap,
     this.onSearchTap,
   });
 
   final String userName;
+  final HeaderAction activeAction;
   final VoidCallback? onAddTap;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onSearchTap;
@@ -96,18 +100,21 @@ class _TopHeaderState extends State<TopHeader> {
           _HeaderIconButton(
             icon: Icons.add,
             tooltip: 'Add',
+            isActive: widget.activeAction == HeaderAction.add,
             onTap: widget.onAddTap ?? () {},
           ),
           const SizedBox(width: 10),
           _HeaderIconButton(
             icon: Icons.notifications_rounded,
             tooltip: 'Notifications',
+            isActive: widget.activeAction == HeaderAction.notifications,
             onTap: widget.onNotificationTap ?? () {},
           ),
           const SizedBox(width: 10),
           _HeaderIconButton(
             icon: Icons.search_rounded,
             tooltip: 'Search',
+            isActive: widget.activeAction == HeaderAction.search,
             onTap: widget.onSearchTap ?? () {},
           ),
         ],
@@ -121,11 +128,13 @@ class _HeaderIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.isActive = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
@@ -134,17 +143,23 @@ class _HeaderIconButton extends StatelessWidget {
       child: BounceTap(
         scaleDown: 0.90,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: isActive ? AppColors.primary : AppColors.surface,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.border),
+            border: Border.all(
+              color: isActive ? AppColors.primary : AppColors.border,
+            ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
+                color: isActive
+                    ? AppColors.primary.withValues(alpha: 0.30)
+                    : Colors.black.withValues(alpha: 0.04),
+                blurRadius: isActive ? 12 : 8,
                 offset: const Offset(0, 3),
               ),
             ],
@@ -152,7 +167,7 @@ class _HeaderIconButton extends StatelessWidget {
           child: Icon(
             icon,
             size: 20,
-            color: AppColors.textPrimary,
+            color: isActive ? Colors.white : AppColors.textPrimary,
           ),
         ),
       ),
