@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'neu_components.dart';
 
+/// Sculpted floating Neumorphic navigation dock with sliding Lime Sprout capsule.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,
@@ -37,110 +39,114 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 68,
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            Color(0xFF7048F6),
-            AppColors.primary,
-            Color(0xFF562EE3),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(34),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.34),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double tabWidth = constraints.maxWidth / _items.length;
-          return Stack(
-            children: <Widget>[
-              // Smooth sliding translucent capsule indicator
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                left: currentIndex * tabWidth + 4,
-                top: 2,
-                bottom: 2,
-                width: tabWidth - 8,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-              ),
-              Row(
-                children: List<Widget>.generate(_items.length, (int index) {
-                  final _NavItem item = _items[index];
-                  final bool isSelected = index == currentIndex;
-                  return Expanded(
-                    child: Semantics(
-                      label: item.label,
-                      selected: isSelected,
-                      button: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onTap(index),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            AnimatedSlide(
-                              offset: isSelected
-                                  ? const Offset(0, -0.06)
-                                  : Offset.zero,
-                              duration: const Duration(milliseconds: 260),
-                              curve: Curves.easeOutBack,
-                              child: AnimatedScale(
-                                scale: isSelected ? 1.14 : 0.98,
-                                duration: const Duration(milliseconds: 260),
-                                curve: Curves.easeOutBack,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  child: Icon(
-                                    isSelected
-                                        ? item.activeIcon
-                                        : item.inactiveIcon,
-                                    key: ValueKey<bool>(isSelected),
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.68),
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 260),
-                              curve: Curves.easeOutCubic,
-                              width: isSelected ? 14 : 0,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ],
+    Theme.of(context);
+    return Center(
+      heightFactor: 1.0,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: NeuPanel(
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          padding: const EdgeInsets.all(6),
+          borderRadius: BorderRadius.circular(36),
+          shadowOffset: 6,
+          shadowBlur: 16,
+          child: SizedBox(
+            height: 56,
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final double tabWidth = constraints.maxWidth / _items.length;
+                return Stack(
+                  children: <Widget>[
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 340),
+                      curve: Curves.easeOutCubic,
+                      left: currentIndex * tabWidth + 3,
+                      top: 2,
+                      bottom: 2,
+                      width: tabWidth - 6,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: <Color>[
+                              NeuStyle.accentLight,
+                              AppColors.limeSprout,
+                              NeuStyle.accentDark,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: NeuStyle.limeGlow(offset: 2, blur: 10),
                         ),
                       ),
                     ),
-                  );
-                }),
-              ),
-            ],
-          );
-        },
+                    Row(
+                      children:
+                          List<Widget>.generate(_items.length, (int index) {
+                        final _NavItem item = _items[index];
+                        final bool isSelected = index == currentIndex;
+                        return Expanded(
+                          child: Semantics(
+                            label: item.label,
+                            selected: isSelected,
+                            button: true,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => onTap(index),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  AnimatedSlide(
+                                    offset: isSelected
+                                        ? const Offset(0, -0.04)
+                                        : Offset.zero,
+                                    duration: const Duration(milliseconds: 260),
+                                    curve: Curves.easeOutBack,
+                                    child: AnimatedScale(
+                                      scale: isSelected ? 1.12 : 0.98,
+                                      duration:
+                                          const Duration(milliseconds: 260),
+                                      curve: Curves.easeOutBack,
+                                      child: AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        child: Icon(
+                                          isSelected
+                                              ? item.activeIcon
+                                              : item.inactiveIcon,
+                                          key: ValueKey<bool>(isSelected),
+                                          color: isSelected
+                                              ? AppColors.onPrimary
+                                              : AppColors.textSecondary,
+                                          size: 24,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 260),
+                                    curve: Curves.easeOutCubic,
+                                    width: isSelected ? 14 : 0,
+                                    height: 3.5,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.onPrimary,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }

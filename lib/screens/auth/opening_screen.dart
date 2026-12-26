@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/animated_entrance.dart';
+import '../../widgets/neu_components.dart';
 import '../../widgets/sheet_drag_handle.dart';
 import 'login_screen.dart';
 
-/// Opening / Splash screen matching Figma node 69:107 with smooth animations
-/// and an interactive pull-up bottom sheet.
+/// Opening / Splash screen styled with tactile Fresh Canopy + Lime Sprout Neumorphism.
 class OpeningScreen extends StatefulWidget {
   const OpeningScreen({super.key});
 
@@ -67,174 +67,209 @@ class _OpeningScreenState extends State<OpeningScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _openLogin,
-        onVerticalDragUpdate: _handleDragUpdate,
-        onVerticalDragEnd: _handleDragEnd,
-        child: Stack(
-          children: <Widget>[
-            // Subtle ambient glow + floating sparkles behind mascot
-            Positioned.fill(
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _ambientController,
-                  builder: (BuildContext context, _) {
-                    final double pulse = Curves.easeInOutSine.transform(
-                      _ambientController.value,
-                    );
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: <Widget>[
-                        Transform.translate(
-                          offset: const Offset(0, -100),
-                          child: Container(
-                            width: 240 + pulse * 34,
-                            height: 240 + pulse * 34,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: <Color>[
-                                  AppColors.surface.withValues(
-                                    alpha: 0.14 + pulse * 0.06,
-                                  ),
-                                  AppColors.surface.withValues(alpha: 0.0),
-                                ],
-                              ),
-                            ),
+      body: NeuBackdrop(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _openLogin,
+          onVerticalDragUpdate: _handleDragUpdate,
+          onVerticalDragEnd: _handleDragEnd,
+          child: Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _ambientController,
+                    builder: (BuildContext context, _) {
+                      final double pulse = Curves.easeInOutSine.transform(
+                        _ambientController.value,
+                      );
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          _AmbientSparkle(
+                            offset: const Offset(-118, -172),
+                            size: 10,
+                            phase: pulse,
                           ),
-                        ),
-                        _AmbientSparkle(
-                          offset: const Offset(-112, -168),
-                          size: 10,
-                          phase: pulse,
-                        ),
-                        _AmbientSparkle(
-                          offset: const Offset(118, -142),
-                          size: 8,
-                          phase: 1.0 - pulse,
-                        ),
-                        _AmbientSparkle(
-                          offset: const Offset(-92, 62),
-                          size: 7,
-                          phase: (pulse + 0.4) % 1.0,
-                        ),
-                        _AmbientSparkle(
-                          offset: const Offset(104, 48),
-                          size: 9,
-                          phase: (1.0 - pulse + 0.3) % 1.0,
-                        ),
-                      ],
-                    );
-                  },
+                          _AmbientSparkle(
+                            offset: const Offset(124, -148),
+                            size: 8,
+                            phase: 1.0 - pulse,
+                          ),
+                          _AmbientSparkle(
+                            offset: const Offset(-96, 68),
+                            size: 7,
+                            phase: (pulse + 0.4) % 1.0,
+                          ),
+                          _AmbientSparkle(
+                            offset: const Offset(110, 52),
+                            size: 9,
+                            phase: (1.0 - pulse + 0.3) % 1.0,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            Column(
-              children: <Widget>[
-                Expanded(
-                  child: SafeArea(
-                    bottom: false,
-                    child: Center(
-                      child: SizedBox(
-                        width: 341,
-                        height: 443,
-                        child: Stack(
-                          alignment: Alignment.topCenter,
-                          children: <Widget>[
-                            Positioned(
-                              top: 102,
-                              child: FadeSlideEntrance(
-                                delay: const Duration(milliseconds: 220),
-                                duration: const Duration(milliseconds: 620),
-                                offsetY: 20,
-                                child: Image.asset(
-                                  AppAssets.taskiTextLogo,
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final bool isShort = constraints.maxHeight < 520;
+                  final double sheetHeight = (isShort ? 84 : 108) + _dragPull;
+
+                  return Column(
+                    children: <Widget>[
+                      Expanded(
+                        child: SafeArea(
+                          bottom: false,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: isShort ? 8 : 16,
+                            ),
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: SizedBox(
                                   width: 341,
-                                  height: 341,
-                                  fit: BoxFit.contain,
+                                  height: 443,
+                                  child: Stack(
+                                    alignment: Alignment.topCenter,
+                                    children: <Widget>[
+                                      Positioned(
+                                        top: 102,
+                                        child: FadeSlideEntrance(
+                                          delay:
+                                              const Duration(milliseconds: 220),
+                                          duration:
+                                              const Duration(milliseconds: 620),
+                                          offsetY: 20,
+                                          child: Image.asset(
+                                            AppAssets.taskiTextLogo,
+                                            width: 341,
+                                            height: 341,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 0,
+                                        child: FloatingMascot(
+                                          floatAmplitude: 7.0,
+                                          tiltAngle: 0.026,
+                                          entranceDelay:
+                                              const Duration(milliseconds: 60),
+                                          child: Container(
+                                            width: 176,
+                                            height: 176,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: NeuStyle.surface,
+                                              boxShadow: NeuStyle.raised(
+                                                offset: 7,
+                                                blur: 16,
+                                              ),
+                                            ),
+                                            padding: const EdgeInsets.all(14),
+                                            child: Image.asset(
+                                              AppAssets.mascotOpening,
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            Positioned(
-                              top: 0,
-                              child: FloatingMascot(
-                                floatAmplitude: 7.0,
-                                tiltAngle: 0.026,
-                                entranceDelay: const Duration(milliseconds: 60),
-                                child: Image.asset(
-                                  AppAssets.mascotOpening,
-                                  width: 150,
-                                  height: 152,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                FadeSlideEntrance(
-                  delay: const Duration(milliseconds: 280),
-                  duration: const Duration(milliseconds: 560),
-                  offsetY: 60,
-                  child: AnimatedContainer(
-                    duration: _dragPull == 0
-                        ? const Duration(milliseconds: 260)
-                        : Duration.zero,
-                    curve: Curves.easeOutBack,
-                    width: double.infinity,
-                    height: 104 + _dragPull,
-                    decoration: const BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(30),
-                      ),
-                    ),
-                    padding: const EdgeInsets.only(top: 21),
-                    child: Column(
-                      children: <Widget>[
-                        AnimatedBuilder(
-                          animation: _ambientController,
-                          builder: (BuildContext context, Widget? child) {
-                            final double nudge =
-                                -math.sin(_ambientController.value * math.pi) *
-                                    2.5;
-                            return Transform.translate(
-                              offset: Offset(0, nudge),
-                              child: child,
-                            );
-                          },
-                          child: const SheetDragHandle(),
-                        ),
-                        const SizedBox(height: 18),
-                        AnimatedBuilder(
-                          animation: _ambientController,
-                          builder: (BuildContext context, Widget? child) {
-                            return Opacity(
-                              opacity: 0.45 + _ambientController.value * 0.4,
-                              child: child,
-                            );
-                          },
-                          child: const Text(
-                            'Tap or swipe up to get started',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textMuted,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+                      ),
+                      FadeSlideEntrance(
+                        delay: const Duration(milliseconds: 280),
+                        duration: const Duration(milliseconds: 560),
+                        offsetY: 60,
+                        child: AnimatedContainer(
+                          duration: _dragPull == 0
+                              ? const Duration(milliseconds: 260)
+                              : Duration.zero,
+                          curve: Curves.easeOutBack,
+                          width: double.infinity,
+                          height: sheetHeight,
+                          child: NeuPanel(
+                            shadowOffset: 7,
+                            shadowBlur: 18,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(34),
+                            ),
+                            padding: EdgeInsets.only(top: isShort ? 14 : 20),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 520),
+                                child: Column(
+                                  children: <Widget>[
+                                    AnimatedBuilder(
+                                      animation: _ambientController,
+                                      builder:
+                                          (BuildContext context, Widget? child) {
+                                        final double nudge = -math.sin(
+                                              _ambientController.value *
+                                                  math.pi,
+                                            ) *
+                                            2.5;
+                                        return Transform.translate(
+                                          offset: Offset(0, nudge),
+                                          child: child,
+                                        );
+                                      },
+                                      child: const SheetDragHandle(),
+                                    ),
+                                    SizedBox(height: isShort ? 10 : 18),
+                                    AnimatedBuilder(
+                                      animation: _ambientController,
+                                      builder:
+                                          (BuildContext context, Widget? child) {
+                                        return Opacity(
+                                          opacity: 0.55 +
+                                              _ambientController.value * 0.4,
+                                          child: child,
+                                        );
+                                      },
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            'Tap or swipe up to get started',
+                                            style: TextStyle(
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          SizedBox(width: 6),
+                                          Icon(
+                                            Icons.keyboard_arrow_up_rounded,
+                                            size: 18,
+                                            color: AppColors.limeSprout,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -254,8 +289,8 @@ class _AmbientSparkle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double scale = 0.6 + phase * 0.55;
-    final double opacity = 0.12 + phase * 0.28;
+    final double scale = 0.65 + phase * 0.55;
+    final double opacity = 0.25 + phase * 0.55;
     return Transform.translate(
       offset: offset,
       child: Transform.scale(
@@ -264,7 +299,7 @@ class _AmbientSparkle extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: opacity),
+            color: AppColors.limeSprout.withValues(alpha: opacity),
             shape: BoxShape.circle,
           ),
         ),

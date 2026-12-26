@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Confirmation overlay matching Figma node 69:504 (Remove Confirmation).
+import '../theme/app_theme.dart';
+import 'neu_components.dart';
+
+/// Sculpted Neumorphic confirmation dialog for removing a task.
 Future<bool> showRemoveTaskConfirmation(BuildContext context) async {
   final bool? result = await showDialog<bool>(
     context: context,
-    barrierColor: const Color(0x61140F26),
+    barrierColor: const Color(0x99121B11),
     builder: (BuildContext dialogContext) {
       return const _RemoveTaskDialog();
     },
@@ -18,48 +21,54 @@ class _RemoveTaskDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Padding(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: NeuPanel(
+        shadowOffset: 8,
+        shadowBlur: 18,
+        borderRadius: BorderRadius.circular(28),
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(
+            Text(
               'Remove this task?',
               style: TextStyle(
                 fontSize: 22,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 height: 28 / 22,
-                color: Color(0xFF211D2D),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Are you sure you want to remove this task? This action cannot be undone.',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w400,
-                height: 24 / 16,
-                color: Color(0xFF64606F),
+                height: 23 / 15,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
             Row(
               children: <Widget>[
                 Expanded(
-                  child: SizedBox(
+                  child: Container(
                     height: 48,
+                    decoration: BoxDecoration(
+                      color: NeuStyle.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: NeuStyle.softRaised(offset: 3, blur: 8),
+                    ),
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFF2F2F7),
-                        foregroundColor: const Color(0xFF514B63),
+                        foregroundColor: AppColors.textPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -67,22 +76,26 @@ class _RemoveTaskDialog extends StatelessWidget {
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: SizedBox(
+                  child: Container(
                     height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.highPriority,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: NeuStyle.softRaised(offset: 3, blur: 8),
+                    ),
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(true),
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF6B5E),
-                        foregroundColor: const Color(0xFF211D2D),
+                        foregroundColor: AppColors.cardDarkText,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -90,8 +103,8 @@ class _RemoveTaskDialog extends StatelessWidget {
                       child: const Text(
                         'Remove',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -100,6 +113,7 @@ class _RemoveTaskDialog extends StatelessWidget {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

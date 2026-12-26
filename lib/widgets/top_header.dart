@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'animated_entrance.dart';
+import 'neu_components.dart';
 
-enum HeaderAction { none, add, notifications, search }
+enum HeaderAction { none, settings, add, notifications, search }
 
 class TopHeader extends StatefulWidget {
   const TopHeader({
     super.key,
     required this.userName,
     this.activeAction = HeaderAction.none,
+    this.onSettingsTap,
     this.onAddTap,
     this.onNotificationTap,
     this.onSearchTap,
@@ -19,6 +21,7 @@ class TopHeader extends StatefulWidget {
 
   final String userName;
   final HeaderAction activeAction;
+  final VoidCallback? onSettingsTap;
   final VoidCallback? onAddTap;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onSearchTap;
@@ -59,6 +62,11 @@ class _TopHeaderState extends State<TopHeader> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
+    final bool isNarrow = MediaQuery.sizeOf(context).width < 360;
+    final double iconSize = isNarrow ? 36 : 40;
+    final double gap = isNarrow ? 7 : 10;
+
     return FadeSlideIn(
       duration: const Duration(milliseconds: 420),
       offset: const Offset(0, -10),
@@ -75,7 +83,9 @@ class _TopHeaderState extends State<TopHeader> {
                   child: Text(
                     _greeting,
                     key: ValueKey<String>(_greeting),
-                    style: const TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w400,
@@ -87,8 +97,8 @@ class _TopHeaderState extends State<TopHeader> {
                   widget.userName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 28,
+                  style: TextStyle(
+                    fontSize: isNarrow ? 23 : 27,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                     letterSpacing: -0.5,
@@ -97,23 +107,35 @@ class _TopHeaderState extends State<TopHeader> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          _HeaderIconButton(
+            icon: Icons.settings_rounded,
+            tooltip: 'Settings',
+            size: iconSize,
+            isActive: widget.activeAction == HeaderAction.settings,
+            onTap: widget.onSettingsTap ?? () {},
+          ),
+          SizedBox(width: gap),
           _HeaderIconButton(
             icon: Icons.add,
             tooltip: 'Add',
+            size: iconSize,
             isActive: widget.activeAction == HeaderAction.add,
             onTap: widget.onAddTap ?? () {},
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: gap),
           _HeaderIconButton(
             icon: Icons.notifications_rounded,
             tooltip: 'Notifications',
+            size: iconSize,
             isActive: widget.activeAction == HeaderAction.notifications,
             onTap: widget.onNotificationTap ?? () {},
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: gap),
           _HeaderIconButton(
             icon: Icons.search_rounded,
             tooltip: 'Search',
+            size: iconSize,
             isActive: widget.activeAction == HeaderAction.search,
             onTap: widget.onSearchTap ?? () {},
           ),
@@ -128,46 +150,31 @@ class _HeaderIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.size = 40,
     this.isActive = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final double size;
   final bool isActive;
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Tooltip(
       message: tooltip,
       child: BounceTap(
         scaleDown: 0.90,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: isActive ? AppColors.primary : AppColors.surface,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isActive ? AppColors.primary : AppColors.border,
-            ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: isActive
-                    ? AppColors.primary.withValues(alpha: 0.30)
-                    : Colors.black.withValues(alpha: 0.04),
-                blurRadius: isActive ? 12 : 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+        child: NeuCircleButton(
+          size: size,
+          isActive: isActive,
           child: Icon(
             icon,
-            size: 20,
-            color: isActive ? Colors.white : AppColors.textPrimary,
+            size: size < 38 ? 18 : 20,
+            color: isActive ? AppColors.onPrimary : AppColors.textPrimary,
           ),
         ),
       ),

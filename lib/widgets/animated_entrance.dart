@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_palette.dart';
+
 /// Smooth cross-fade + vertical glide page transition between screens.
 class TaskiPageRoute<T> extends PageRouteBuilder<T> {
   TaskiPageRoute({required WidgetBuilder builder})
@@ -464,13 +466,14 @@ class AnimatedCountText extends StatelessWidget {
   }
 }
 
-/// Elegant purple hero card with slow subtle ambient light glow (Statistics & Account).
+/// Sculpted Neumorphic hero card with subtle Lime Sprout ambient glow
+/// (used in Statistics & Account screens).
 class AmbientPurpleCard extends StatefulWidget {
   const AmbientPurpleCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
-    this.borderRadius = 22,
+    this.borderRadius = 24,
   });
 
   final Widget child;
@@ -502,6 +505,9 @@ class _AmbientPurpleCardState extends State<AmbientPurpleCard>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
+    final AppPalette p = ThemeController.current;
+    final BorderRadius radius = BorderRadius.circular(widget.borderRadius);
     return AnimatedBuilder(
       animation: _glowController,
       child: Padding(padding: widget.padding, child: widget.child),
@@ -509,54 +515,55 @@ class _AmbientPurpleCardState extends State<AmbientPurpleCard>
         final double t = Curves.easeInOutSine.transform(_glowController.value);
         return Container(
           width: double.infinity,
-          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: const LinearGradient(
+            borderRadius: radius,
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: <Color>[
-                Color(0xFF724AF7),
-                Color(0xFF6338F5),
-                Color(0xFF5329E2),
+                p.surfaceRaisedTop,
+                p.surface,
+                p.surfaceRaisedBottom,
               ],
+            ),
+            border: Border.all(
+              color: p.accent.withValues(alpha: (p.isDark ? 0.24 : 0.34) + t * 0.14),
+              width: 1.1,
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: const Color(0xFF6338F5).withValues(alpha: 0.28),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
+                color: p.shadowLight.withValues(alpha: p.isDark ? 0.86 : 0.95),
+                offset: const Offset(-6, -6),
+                blurRadius: 15,
+              ),
+              BoxShadow(
+                color: p.shadowDark.withValues(alpha: p.isDark ? 0.92 : 0.82),
+                offset: const Offset(7, 7),
+                blurRadius: 16,
               ),
             ],
           ),
-          child: Stack(
-            children: <Widget>[
-              Positioned(
-                right: -28 + t * 14,
-                top: -32 + t * 8,
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.08 + t * 0.04),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              children: <Widget>[
+                Positioned(
+                  right: -28 + t * 14,
+                  top: -32 + t * 8,
+                  child: Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: p.accent.withValues(
+                        alpha: (p.isDark ? 0.08 : 0.10) + t * 0.05,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: -24 - t * 8,
-                bottom: -36 + t * 10,
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.06 + (1 - t) * 0.03),
-                  ),
-                ),
-              ),
-              ?child,
-            ],
+                ?child,
+              ],
+            ),
           ),
         );
       },

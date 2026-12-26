@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_entrance.dart';
+import '../widgets/neu_components.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({
@@ -74,14 +75,14 @@ class _MainScreenState extends State<MainScreen> {
             onSelect: (int index) => _selectStatus(_filterOrder[index]),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         FadeSlideIn(
           delay: const Duration(milliseconds: 50),
           offset: const Offset(0, 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Text(
+              Text(
                 'Task Priority',
                 style: TextStyle(
                   fontSize: 16,
@@ -109,17 +110,17 @@ class _MainScreenState extends State<MainScreen> {
                 child: Text(
                   '${filtered.length} ${filtered.length == 1 ? 'task' : 'tasks'}',
                   key: ValueKey<String>('${filterKey}_${filtered.length}'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    color: AppColors.limeSprout,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         AnimatedSize(
           duration: const Duration(milliseconds: 440),
           curve: Curves.easeInOutCubic,
@@ -166,67 +167,80 @@ class _MainScreenState extends State<MainScreen> {
                 );
               },
               child: filtered.isEmpty
-                  ? Container(
+                  ? NeuInset(
                       key: ValueKey<String>(filterKey),
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 32),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: const Column(
-                        children: <Widget>[
-                          Icon(
-                            Icons.inbox_outlined,
-                            size: 36,
-                            color: AppColors.textMuted,
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'No tasks in this status',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w500,
+                      padding: const EdgeInsets.symmetric(vertical: 34),
+                      borderRadius: BorderRadius.circular(22),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          children: <Widget>[
+                            Icon(
+                              Icons.inbox_outlined,
+                              size: 36,
+                              color: AppColors.textMuted,
                             ),
-                          ),
-                        ],
+                            SizedBox(height: 8),
+                            Text(
+                              'No tasks in this status',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     )
-                  : GridView.builder(
+                  : LayoutBuilder(
                       key: ValueKey<String>(filterKey),
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filtered.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.94,
-                      ),
-                      itemBuilder: (BuildContext context, int index) {
-                        final TaskItem task = filtered[index];
-                        return FadeSlideIn(
-                          key: ValueKey<String>('${filterKey}_${task.id}'),
-                          delay: Duration(milliseconds: 70 * index),
-                          duration: const Duration(milliseconds: 520),
-                          offset: Offset(10.0 * _filterDirection, 14),
-                          beginScale: 0.94,
-                          curve: Curves.easeOutQuart,
-                          child: BounceTap(
-                            scaleDown: 0.955,
-                            onTap: () => widget.onTaskTap(task),
-                            child: _PriorityTaskCard(task: task),
+                      builder:
+                          (BuildContext context, BoxConstraints constraints) {
+                        final double textScale =
+                            MediaQuery.textScalerOf(context).scale(1.0);
+                        final int columns = constraints.maxWidth >= 580 ? 3 : 2;
+                        final double aspectRatio = columns == 3
+                            ? (textScale > 1.15 ? 0.92 : 1.02)
+                            : ((constraints.maxWidth < 330 || textScale > 1.15)
+                                ? 0.78
+                                : 0.94);
+
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(2),
+                          itemCount: filtered.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 14,
+                            childAspectRatio: aspectRatio,
                           ),
+                          itemBuilder: (BuildContext context, int index) {
+                            final TaskItem task = filtered[index];
+                            return FadeSlideIn(
+                              key: ValueKey<String>('${filterKey}_${task.id}'),
+                              delay: Duration(milliseconds: 70 * index),
+                              duration: const Duration(milliseconds: 520),
+                              offset: Offset(10.0 * _filterDirection, 14),
+                              beginScale: 0.94,
+                              curve: Curves.easeOutQuart,
+                              child: BounceTap(
+                                scaleDown: 0.955,
+                                onTap: () => widget.onTaskTap(task),
+                                child: _PriorityTaskCard(task: task),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const FadeSlideIn(
+        const SizedBox(height: 24),
+        FadeSlideIn(
           delay: Duration(milliseconds: 140),
           offset: Offset(0, 10),
           child: Row(
@@ -251,7 +265,7 @@ class _MainScreenState extends State<MainScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         if (upNext != null)
           FadeSlideIn(
             delay: const Duration(milliseconds: 210),
@@ -267,7 +281,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 }
 
-/// Gliding pill filter bar for All / Undone / Process / Done.
+/// Recessed Neumorphic tray with gliding Lime Sprout capsule for All / Undone / Process / Done.
 class _SlidingStatusFilterBar extends StatelessWidget {
   const _SlidingStatusFilterBar({
     required this.selectedIndex,
@@ -284,17 +298,18 @@ class _SlidingStatusFilterBar extends StatelessWidget {
     'Done',
   ];
 
-  // Proportional flex weights matching Figma pill widths (62, 91, 91, 80).
   static const List<double> _weights = <double>[0.74, 1.08, 1.08, 0.92];
-  static const double _gap = 8.0;
+  static const double _gap = 6.0;
 
   @override
   Widget build(BuildContext context) {
     final double totalWeight =
         _weights.fold<double>(0, (double a, double b) => a + b);
 
-    return SizedBox(
-      height: 40,
+    return NeuInset(
+      height: 46,
+      padding: const EdgeInsets.all(4),
+      borderRadius: BorderRadius.circular(24),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double usableWidth =
@@ -314,22 +329,6 @@ class _SlidingStatusFilterBar extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              // Base white pills
-              for (int i = 0; i < _labels.length; i++)
-                Positioned(
-                  left: lefts[i],
-                  width: widths[i],
-                  top: 0,
-                  bottom: 0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                  ),
-                ),
-              // Smoothly gliding active purple capsule
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 420),
                 curve: Curves.easeOutCubic,
@@ -339,26 +338,20 @@ class _SlidingStatusFilterBar extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: <Color>[
-                        Color(0xFF754EF8),
-                        AppColors.primary,
+                        NeuStyle.accentLight,
+                        AppColors.limeSprout,
+                        NeuStyle.accentDark,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.30),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    boxShadow: NeuStyle.limeGlow(offset: 2, blur: 8),
                   ),
                 ),
               ),
-              // Interactive labels layered on top
               for (int i = 0; i < _labels.length; i++)
                 Positioned(
                   left: lefts[i],
@@ -369,17 +362,27 @@ class _SlidingStatusFilterBar extends StatelessWidget {
                     scaleDown: 0.95,
                     onTap: () => onSelect(i),
                     child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: i == selectedIndex
-                              ? Colors.white
-                              : AppColors.textPrimary,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: i == selectedIndex
+                                  ? AppColors.onPrimary
+                                  : AppColors.textSecondary,
+                            ),
+                            child: Text(
+                              _labels[i],
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                         ),
-                        child: Text(_labels[i]),
                       ),
                     ),
                   ),
@@ -401,89 +404,112 @@ class _PriorityTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color cardColor = task.priority.color;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: task.priority.color.withValues(alpha: 0.24),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: NeuStyle.raised(offset: 5, blur: 12),
       ),
       child: ClipPath(
         clipper: _TicketCardClipper(),
-        child: Material(
-          color: task.priority.color,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                Color.lerp(cardColor, Colors.white, 0.14)!,
+                cardColor,
+              ],
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints cardConstraints) {
+              final bool isCompactCard = cardConstraints.maxWidth < 148;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isCompactCard ? 12 : 16,
+                  isCompactCard ? 11 : 14,
+                  isCompactCard ? 12 : 16,
+                  isCompactCard ? 11 : 14,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        task.formattedNumber,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.56),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            task.formattedNumber,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.cardDarkText,
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            task.priority.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.cardDarkText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      task.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: isCompactCard ? 14.5 : 17,
+                        height: 1.18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.cardDarkText,
                       ),
                     ),
+                    const Spacer(),
                     Text(
-                      task.priority.label,
+                      task.formattedDueDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.cardDarkText.withValues(alpha: 0.78),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      task.status.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.cardDarkText,
                       ),
                     ),
                   ],
                 ),
-                const Spacer(),
-                Text(
-                  task.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  task.formattedDueDate,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary.withValues(alpha: 0.75),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  task.status.label,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -494,7 +520,7 @@ class _PriorityTaskCard extends StatelessWidget {
 class _TicketCardClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
-    const double cornerRadius = 20.0;
+    const double cornerRadius = 22.0;
     const double notchRadius = 7.0;
     final double notchCenterY = size.height * 0.62;
 
@@ -543,36 +569,25 @@ class _UpNextCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return NeuPanel(
+      borderRadius: BorderRadius.circular(20),
+      shadowOffset: 5,
+      shadowBlur: 12,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Row(
         children: <Widget>[
-          Container(
-            width: 42,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: task.priority.softColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              task.dueDate.day.toString(),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: task.priority.color,
+          NeuInset(
+            width: 44,
+            height: 44,
+            borderRadius: BorderRadius.circular(13),
+            child: Center(
+              child: Text(
+                task.dueDate.day.toString(),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: task.priority.color,
+                ),
               ),
             ),
           ),
@@ -583,7 +598,7 @@ class _UpNextCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   task.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -592,7 +607,7 @@ class _UpNextCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${task.priority.label} priority • ${task.status.detailLabel}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -600,9 +615,9 @@ class _UpNextCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.primary,
+            color: AppColors.limeSprout,
           ),
         ],
       ),

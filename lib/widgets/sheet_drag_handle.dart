@@ -2,15 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 
-/// Standard 180x5 rounded pill drag handle used across all Taski bottom sheets.
+/// Frosted pill drag handle used across Taski glass sheets.
 class SheetDragHandle extends StatelessWidget {
   const SheetDragHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return Center(
       child: Container(
-        width: 180,
+        width: 112,
         height: 5,
         decoration: BoxDecoration(
           color: AppColors.dragHandle,

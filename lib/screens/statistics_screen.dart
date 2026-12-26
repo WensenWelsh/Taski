@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_entrance.dart';
+import '../widgets/neu_components.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({
@@ -46,7 +47,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const FadeSlideIn(
+        FadeSlideIn(
           duration: Duration(milliseconds: 620),
           offset: Offset(0, 12),
           curve: Curves.easeOutCubic,
@@ -72,7 +73,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         FadeSlideIn(
           delay: const Duration(milliseconds: 110),
           duration: const Duration(milliseconds: 680),
@@ -92,8 +93,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const FadeSlideIn(
+        const SizedBox(height: 24),
+        FadeSlideIn(
           delay: Duration(milliseconds: 220),
           duration: Duration(milliseconds: 620),
           offset: Offset(0, 12),
@@ -107,7 +108,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 270),
           duration: const Duration(milliseconds: 680),
@@ -116,20 +117,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           curve: Curves.easeOutCubic,
           child: GestureDetector(
             onTap: _replayBars,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+            child: NeuPanel(
+              padding: const EdgeInsets.all(18),
+              borderRadius: BorderRadius.circular(22),
+              shadowOffset: 5,
+              shadowBlur: 12,
               child: Column(
                 children: <Widget>[
                   _PriorityBreakdownRow(
@@ -139,7 +131,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     total: total,
                     delay: const Duration(milliseconds: 480),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   _PriorityBreakdownRow(
                     key: ValueKey<String>('med_$_replaySeed'),
                     priority: TaskPriority.medium,
@@ -147,7 +139,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     total: total,
                     delay: const Duration(milliseconds: 680),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   _PriorityBreakdownRow(
                     key: ValueKey<String>('low_$_replaySeed'),
                     priority: TaskPriority.low,
@@ -160,8 +152,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const FadeSlideIn(
+        const SizedBox(height: 24),
+        FadeSlideIn(
           delay: Duration(milliseconds: 350),
           duration: Duration(milliseconds: 620),
           offset: Offset(0, 12),
@@ -175,7 +167,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Row(
           children: <Widget>[
             Expanded(
@@ -191,7 +183,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: FadeSlideIn(
                 delay: const Duration(milliseconds: 510),
@@ -205,7 +197,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: FadeSlideIn(
                 delay: const Duration(milliseconds: 620),
@@ -221,8 +213,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        const FadeSlideIn(
+        const SizedBox(height: 18),
+        FadeSlideIn(
           delay: Duration(milliseconds: 700),
           duration: Duration(milliseconds: 650),
           offset: Offset(0, 10),
@@ -298,8 +290,8 @@ class _CompletionProgressContentState extends State<_CompletionProgressContent>
               style: TextStyle(
                 fontSize: 11,
                 letterSpacing: 0.8,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.82),
+                fontWeight: FontWeight.w700,
+                color: AppColors.limeSprout,
               ),
             ),
             const SizedBox(height: 6),
@@ -310,29 +302,28 @@ class _CompletionProgressContentState extends State<_CompletionProgressContent>
               children: <Widget>[
                 Text(
                   '${widget.doneCount} of ${widget.total}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
                   '$animatedPercent%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.limeSprout,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             _SlidingProgressBar(
               value: currentProgress,
-              fillColor: Colors.white,
-              trackColor: Colors.white.withValues(alpha: 0.24),
-              shimmerColor: const Color(0xFFE7DEFF),
-              height: 9,
+              fillColor: AppColors.limeSprout,
+              shimmerColor: Colors.white,
+              height: 12,
               showGlow: true,
             ),
           ],
@@ -392,8 +383,8 @@ class _PriorityBreakdownRowState extends State<_PriorityBreakdownRow>
     return Row(
       children: <Widget>[
         Container(
-          width: 8,
-          height: 8,
+          width: 9,
+          height: 9,
           decoration: BoxDecoration(
             color: widget.priority.color,
             shape: BoxShape.circle,
@@ -404,7 +395,7 @@ class _PriorityBreakdownRowState extends State<_PriorityBreakdownRow>
           width: 68,
           child: Text(
             widget.priority.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
@@ -418,13 +409,12 @@ class _PriorityBreakdownRowState extends State<_PriorityBreakdownRow>
               return _SlidingProgressBar(
                 value: _fillAnim.value,
                 fillColor: widget.priority.color,
-                trackColor: AppColors.background,
                 shimmerColor: Color.lerp(
                   widget.priority.color,
                   Colors.white,
                   0.32,
                 )!,
-                height: 8,
+                height: 11,
               );
             },
           ),
@@ -435,9 +425,9 @@ class _PriorityBreakdownRowState extends State<_PriorityBreakdownRow>
           child: Text(
             '${widget.count}',
             textAlign: TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -447,20 +437,18 @@ class _PriorityBreakdownRowState extends State<_PriorityBreakdownRow>
   }
 }
 
-/// Velvety left-to-right sliding progress bar with a slow, subtle silk light sheen.
+/// Recessed Neumorphic track with silky left-to-right sliding fill bar.
 class _SlidingProgressBar extends StatefulWidget {
   const _SlidingProgressBar({
     required this.value,
     required this.fillColor,
-    required this.trackColor,
     required this.shimmerColor,
-    this.height = 8,
+    this.height = 10,
     this.showGlow = false,
   });
 
   final double value;
   final Color fillColor;
-  final Color trackColor;
   final Color shimmerColor;
   final double height;
   final bool showGlow;
@@ -491,60 +479,62 @@ class _SlidingProgressBarState extends State<_SlidingProgressBar>
   @override
   Widget build(BuildContext context) {
     final double clamped = widget.value.clamp(0.0, 1.0);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double maxWidth = constraints.maxWidth;
-        final double fillWidth = maxWidth * clamped;
+    return NeuInset(
+      height: widget.height,
+      padding: const EdgeInsets.all(1.5),
+      borderRadius: BorderRadius.circular(widget.height),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double maxWidth = constraints.maxWidth;
+          final double fillWidth = maxWidth * clamped;
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(widget.height),
-          child: Container(
-            height: widget.height,
-            width: maxWidth,
-            color: widget.trackColor,
-            alignment: Alignment.centerLeft,
-            child: fillWidth <= 0.5
-                ? const SizedBox.shrink()
-                : AnimatedBuilder(
-                    animation: _sweepController,
-                    builder: (BuildContext context, _) {
-                      final double eased = Curves.easeInOutSine.transform(
-                        _sweepController.value,
-                      );
-                      final double slideX = -1.8 + eased * 4.6;
-                      return Container(
-                        width: fillWidth,
-                        height: widget.height,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(widget.height),
-                          boxShadow: widget.showGlow
-                              ? <BoxShadow>[
-                                  BoxShadow(
-                                    color:
-                                        widget.fillColor.withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                  ),
-                                ]
-                              : const <BoxShadow>[],
-                          gradient: LinearGradient(
-                            begin: Alignment(slideX - 0.9, 0),
-                            end: Alignment(slideX + 0.9, 0),
-                            stops: const <double>[0.0, 0.35, 0.5, 0.65, 1.0],
-                            colors: <Color>[
-                              widget.fillColor,
-                              widget.fillColor,
-                              widget.shimmerColor,
-                              widget.fillColor,
-                              widget.fillColor,
-                            ],
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(widget.height),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: fillWidth <= 0.5
+                  ? const SizedBox.shrink()
+                  : AnimatedBuilder(
+                      animation: _sweepController,
+                      builder: (BuildContext context, _) {
+                        final double eased = Curves.easeInOutSine.transform(
+                          _sweepController.value,
+                        );
+                        final double slideX = -1.8 + eased * 4.6;
+                        return Container(
+                          width: fillWidth,
+                          height: widget.height,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(widget.height),
+                            boxShadow: widget.showGlow
+                                ? <BoxShadow>[
+                                    BoxShadow(
+                                      color: widget.fillColor
+                                          .withValues(alpha: 0.45),
+                                      blurRadius: 8,
+                                    ),
+                                  ]
+                                : const <BoxShadow>[],
+                            gradient: LinearGradient(
+                              begin: Alignment(slideX - 0.9, 0),
+                              end: Alignment(slideX + 0.9, 0),
+                              stops: const <double>[0.0, 0.35, 0.5, 0.65, 1.0],
+                              colors: <Color>[
+                                widget.fillColor,
+                                widget.fillColor,
+                                widget.shimmerColor,
+                                widget.fillColor,
+                                widget.fillColor,
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        );
-      },
+                        );
+                      },
+                    ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -562,35 +552,26 @@ class _StatusCountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BounceTap(
       onTap: () {},
-      child: Container(
+      child: NeuPanel(
+        borderRadius: BorderRadius.circular(20),
+        shadowOffset: 5,
+        shadowBlur: 12,
         padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
         child: Column(
           children: <Widget>[
             AnimatedCountText(
               value: count,
               duration: const Duration(milliseconds: 1100),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: AppColors.limeSprout,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,

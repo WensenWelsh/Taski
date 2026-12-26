@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_palette.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_entrance.dart';
+import '../widgets/neu_components.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({
@@ -13,6 +15,7 @@ class AccountScreen extends StatelessWidget {
     required this.weekStartsOnMonday,
     required this.onToggleNotifications,
     required this.onToggleWeekStart,
+    this.onLogout,
   });
 
   final String userName;
@@ -21,6 +24,119 @@ class AccountScreen extends StatelessWidget {
   final bool weekStartsOnMonday;
   final VoidCallback onToggleNotifications;
   final VoidCallback onToggleWeekStart;
+  final VoidCallback? onLogout;
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      barrierColor: ThemeController.current.barrierColor,
+      builder: (BuildContext dialogContext) {
+        Theme.of(dialogContext);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: NeuPanel(
+              shadowOffset: 8,
+              shadowBlur: 18,
+              borderRadius: BorderRadius.circular(28),
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Log out of Taski?',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'You will be returned to the Login screen. You can sign back in anytime.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.46,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Container(
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: NeuStyle.surface,
+                            borderRadius: BorderRadius.circular(23),
+                            boxShadow: NeuStyle.softRaised(offset: 3, blur: 8),
+                          ),
+                          child: TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.textPrimary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(23),
+                              ),
+                            ),
+                            child: const Text(
+                              'Cancel',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.highPriority,
+                            borderRadius: BorderRadius.circular(23),
+                            boxShadow: NeuStyle.softRaised(offset: 3, blur: 8),
+                          ),
+                          child: TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.cardDarkText,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(23),
+                              ),
+                            ),
+                            child: const Text(
+                              'Log out',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      onLogout?.call();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +154,7 @@ class AccountScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const FadeSlideIn(
+        FadeSlideIn(
           offset: Offset(0, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +178,7 @@ class AccountScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         FadeSlideIn(
           delay: const Duration(milliseconds: 60),
           beginScale: 0.96,
@@ -72,10 +188,10 @@ class AccountScreen extends StatelessWidget {
               children: <Widget>[
                 Text(
                   userName,
-                  style: const TextStyle(
-                    fontSize: 20,
+                  style: TextStyle(
+                    fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -83,12 +199,13 @@ class AccountScreen extends StatelessWidget {
                   'Personal workspace',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.82),
+                    color: AppColors.limeSprout,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Divider(
-                  color: Colors.white.withValues(alpha: 0.24),
+                  color: Colors.white.withValues(alpha: 0.14),
                   height: 1,
                 ),
                 const SizedBox(height: 14),
@@ -98,10 +215,10 @@ class AccountScreen extends StatelessWidget {
                       value: activeCount,
                       suffix: ' active tasks',
                       duration: const Duration(milliseconds: 680),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 28),
@@ -109,10 +226,10 @@ class AccountScreen extends StatelessWidget {
                       value: completedCount,
                       suffix: ' completed',
                       duration: const Duration(milliseconds: 760),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.limeSprout,
                       ),
                     ),
                   ],
@@ -121,8 +238,8 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const FadeSlideIn(
+        const SizedBox(height: 24),
+        FadeSlideIn(
           delay: Duration(milliseconds: 120),
           offset: Offset(0, 10),
           child: Text(
@@ -134,23 +251,14 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 150),
-          child: Container(
+          child: NeuPanel(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+            borderRadius: BorderRadius.circular(22),
+            shadowOffset: 5,
+            shadowBlur: 12,
             child: Column(
               children: <Widget>[
                 FadeSlideIn(
@@ -161,7 +269,7 @@ class AccountScreen extends StatelessWidget {
                     count: highCount,
                   ),
                 ),
-                const Divider(height: 22, color: AppColors.border),
+                Divider(height: 22, color: AppColors.divider),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 240),
                   offset: const Offset(-10, 0),
@@ -170,7 +278,7 @@ class AccountScreen extends StatelessWidget {
                     count: mediumCount,
                   ),
                 ),
-                const Divider(height: 22, color: AppColors.border),
+                Divider(height: 22, color: AppColors.divider),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 300),
                   offset: const Offset(-10, 0),
@@ -183,8 +291,8 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        const FadeSlideIn(
+        const SizedBox(height: 24),
+        FadeSlideIn(
           delay: Duration(milliseconds: 240),
           offset: Offset(0, 10),
           child: Text(
@@ -196,22 +304,13 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 280),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+          child: NeuPanel(
+            borderRadius: BorderRadius.circular(22),
+            shadowOffset: 5,
+            shadowBlur: 12,
             child: Column(
               children: <Widget>[
                 _PreferenceRow(
@@ -220,11 +319,11 @@ class AccountScreen extends StatelessWidget {
                   isHighlighted: notificationsEnabled,
                   onTap: onToggleNotifications,
                 ),
-                const Divider(
+                Divider(
                   height: 1,
                   indent: 16,
                   endIndent: 16,
-                  color: AppColors.border,
+                  color: AppColors.divider,
                 ),
                 _PreferenceRow(
                   title: 'Week starts on',
@@ -236,6 +335,70 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (onLogout != null) ...<Widget>[
+          const SizedBox(height: 18),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 340),
+            child: BounceTap(
+              scaleDown: 0.975,
+              onTap: () => _confirmLogout(context),
+              child: NeuPanel(
+                shadowOffset: 4,
+                shadowBlur: 11,
+                borderRadius: BorderRadius.circular(22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    NeuInset(
+                      width: 42,
+                      height: 42,
+                      borderRadius: BorderRadius.circular(13),
+                      child: const Icon(
+                        Icons.logout_rounded,
+                        size: 20,
+                        color: AppColors.highPriority,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const Text(
+                            'Log out',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.highPriority,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Return to sign in screen',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: AppColors.highPriority,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -260,7 +423,7 @@ class _PriorityInfoRow extends StatelessWidget {
           curve: Curves.easeOutBack,
           builder: (BuildContext context, double height, _) {
             return Container(
-              width: 4,
+              width: 5,
               height: height,
               decoration: BoxDecoration(
                 color: priority.color,
@@ -276,7 +439,7 @@ class _PriorityInfoRow extends StatelessWidget {
             children: <Widget>[
               Text(
                 priority.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -285,7 +448,7 @@ class _PriorityInfoRow extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 priority.description,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
@@ -296,10 +459,10 @@ class _PriorityInfoRow extends StatelessWidget {
         AnimatedCountText(
           value: count,
           duration: const Duration(milliseconds: 620),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: AppColors.limeSprout,
           ),
         ),
       ],
@@ -332,22 +495,16 @@ class _PreferenceRow extends StatelessWidget {
           children: <Widget>[
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
             ),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
+            NeuInset(
+              isFocused: isHighlighted,
+              borderRadius: BorderRadius.circular(14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: isHighlighted
-                    ? AppColors.primarySoft
-                    : AppColors.background,
-                borderRadius: BorderRadius.circular(14),
-              ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 transitionBuilder:
@@ -369,7 +526,7 @@ class _PreferenceRow extends StatelessWidget {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: isHighlighted
-                        ? AppColors.primary
+                        ? AppColors.limeSprout
                         : AppColors.textSecondary,
                   ),
                 ),

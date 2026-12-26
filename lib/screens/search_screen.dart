@@ -3,16 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_entrance.dart';
+import '../widgets/neu_components.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/top_header.dart';
 
-/// Search tasks screen matching Figma node 69:393 (All / Process / Done / Query).
+/// Search tasks screen styled with tactile Fresh Canopy + Lime Sprout Neumorphism.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
     super.key,
     required this.userName,
     required this.tasks,
     required this.onTaskTap,
+    this.onOpenSettings,
     this.onOpenAdd,
     this.onOpenNotifications,
   });
@@ -20,6 +22,7 @@ class SearchScreen extends StatefulWidget {
   final String userName;
   final List<TaskItem> tasks;
   final ValueChanged<TaskItem> onTaskTap;
+  final VoidCallback? onOpenSettings;
   final VoidCallback? onOpenAdd;
   final VoidCallback? onOpenNotifications;
 
@@ -28,13 +31,6 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  static const Color _primaryPurple = Color(0xFF6C4CF1);
-  static const Color _textDark = Color(0xFF252134);
-  static const Color _textMuted = Color(0xFF746E82);
-  static const Color _fieldBg = Color(0xFFF2F2F7);
-  static const Color _cardBg = Color(0xFFF7F7FA);
-  static const Color _badgeBg = Color(0xFFEDE8FF);
-
   final TextEditingController _queryController = TextEditingController();
   TaskStatus? _statusFilter;
 
@@ -70,284 +66,304 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final List<TaskItem> results = _filteredTasks;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-              child: TopHeader(
-                userName: widget.userName,
-                activeAction: HeaderAction.search,
-                onAddTap: widget.onOpenAdd,
-                onNotificationTap: widget.onOpenNotifications,
-                onSearchTap: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(30),
+      body: NeuBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: TopHeader(
+                      userName: widget.userName,
+                      activeAction: HeaderAction.search,
+                      onSettingsTap: widget.onOpenSettings,
+                      onAddTap: widget.onOpenAdd,
+                      onNotificationTap: widget.onOpenNotifications,
+                      onSearchTap: () => Navigator.of(context).pop(),
+                    ),
                   ),
                 ),
-                child: Column(
-                  children: <Widget>[
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const SheetDragHandle(),
-                            const SizedBox(height: 18),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        'Search tasks',
-                                        style: TextStyle(
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w600,
-                                          height: 39 / 28,
-                                          color: _textDark,
-                                        ),
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        'Find a task. Make room for what matters.',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: _textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                InkWell(
-                                  onTap: () => Navigator.of(context).pop(),
-                                  borderRadius: BorderRadius.circular(18),
-                                  child: Container(
-                                    height: 36,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 18,
-                                    ),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: _fieldBg,
-                                      borderRadius: BorderRadius.circular(18),
-                                    ),
-                                    child: const Text(
-                                      'Back',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: _primaryPurple,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 22),
-                            Container(
-                              height: 60,
-                              padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
-                              decoration: BoxDecoration(
-                                color: _fieldBg,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
+              ),
+              Expanded(
+                child: NeuPanel(
+                  shadowOffset: 8,
+                  shadowBlur: 20,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(34),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 680),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  const Icon(
-                                    Icons.search_rounded,
-                                    size: 22,
-                                    color: Color(0xFF8E8E93),
+                              const SheetDragHandle(),
+                              const SizedBox(height: 18),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          'Search tasks',
+                                          style: TextStyle(
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.w700,
+                                            height: 39 / 28,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          'Find a task. Make room for what matters.',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                   const SizedBox(width: 12),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _queryController,
-                                      onChanged: (_) => setState(() {}),
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        color: _textDark,
-                                      ),
-                                      decoration: const InputDecoration(
-                                        hintText: 'Search your tasks',
-                                        hintStyle: TextStyle(
-                                          fontSize: 15,
-                                          color: _textMuted,
-                                        ),
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                      ),
-                                    ),
-                                  ),
                                   BounceTap(
                                     scaleDown: 0.94,
-                                    onTap: _handleClear,
-                                    child: Container(
-                                      height: 34,
+                                    onTap: () => Navigator.of(context).pop(),
+                                    child: NeuPanel(
+                                      shadowOffset: 3,
+                                      shadowBlur: 7,
+                                      borderRadius: BorderRadius.circular(18),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
+                                        horizontal: 18,
+                                        vertical: 8,
                                       ),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(17),
-                                      ),
-                                      child: const Text(
-                                        'Clear',
+                                      child: Text(
+                                        'Back',
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: _primaryPurple,
+                                          color: AppColors.limeSprout,
                                         ),
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: _SearchFilterChip(
-                                    label: 'All tasks',
-                                    isSelected: _statusFilter == null,
-                                    onTap: () =>
-                                        setState(() => _statusFilter = null),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _SearchFilterChip(
-                                    label: 'Process',
-                                    isSelected:
-                                        _statusFilter == TaskStatus.process,
-                                    onTap: () => setState(
-                                      () => _statusFilter = TaskStatus.process,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _SearchFilterChip(
-                                    label: 'Done',
-                                    isSelected:
-                                        _statusFilter == TaskStatus.done,
-                                    onTap: () => setState(
-                                      () => _statusFilter = TaskStatus.done,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                const Text(
-                                  'Your tasks',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600,
-                                    color: _textDark,
-                                  ),
-                                ),
-                                Text(
-                                  '${results.length} ${results.length == 1 ? 'task' : 'tasks'}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: _textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            if (results.isEmpty)
-                              Container(
-                                width: double.infinity,
+                              const SizedBox(height: 22),
+                              NeuInset(
+                                height: 58,
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 28),
-                                decoration: BoxDecoration(
-                                  color: _cardBg,
-                                  borderRadius: BorderRadius.circular(18),
+                                    const EdgeInsets.fromLTRB(16, 0, 12, 0),
+                                borderRadius: BorderRadius.circular(22),
+                                child: Row(
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.search_rounded,
+                                      size: 22,
+                                      color: AppColors.limeSprout,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _queryController,
+                                        onChanged: (_) => setState(() {}),
+                                        cursorColor: AppColors.limeSprout,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText: 'Search your tasks',
+                                          hintStyle: TextStyle(
+                                            fontSize: 15,
+                                            color: AppColors.textMuted,
+                                          ),
+                                          border: InputBorder.none,
+                                          isDense: true,
+                                        ),
+                                      ),
+                                    ),
+                                    BounceTap(
+                                      scaleDown: 0.94,
+                                      onTap: _handleClear,
+                                      child: NeuPanel(
+                                        shadowOffset: 2,
+                                        shadowBlur: 6,
+                                        borderRadius: BorderRadius.circular(16),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 7,
+                                        ),
+                                        child: Text(
+                                          'Clear',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.limeSprout,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                child: const Center(
-                                  child: Text(
-                                    'No matching tasks found',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: _textMuted,
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: _SearchFilterChip(
+                                      label: 'All tasks',
+                                      isSelected: _statusFilter == null,
+                                      onTap: () =>
+                                          setState(() => _statusFilter = null),
                                     ),
                                   ),
-                                ),
-                              )
-                            else
-                              Column(
-                                children: results.map((TaskItem task) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: _SearchResultCard(
-                                      task: task,
-                                      badgeBg: _badgeBg,
-                                      onTap: () => _handleTaskTap(task),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _SearchFilterChip(
+                                      label: 'Process',
+                                      isSelected:
+                                          _statusFilter == TaskStatus.process,
+                                      onTap: () => setState(
+                                        () =>
+                                            _statusFilter = TaskStatus.process,
+                                      ),
                                     ),
-                                  );
-                                }).toList(),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _SearchFilterChip(
+                                      label: 'Done',
+                                      isSelected:
+                                          _statusFilter == TaskStatus.done,
+                                      onTap: () => setState(
+                                        () => _statusFilter = TaskStatus.done,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
-                        child: BounceTap(
-                          scaleDown: 0.97,
-                          onTap: () => Navigator.of(context).pop(),
-                          child: Container(
-                            width: double.infinity,
-                            height: 52,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: _primaryPurple,
-                              borderRadius: BorderRadius.circular(26),
-                            ),
-                            child: const Text(
-                              'Back to tasks',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                              const SizedBox(height: 24),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      'Your tasks',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '${results.length} ${results.length == 1 ? 'task' : 'tasks'}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.limeSprout,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              if (results.isEmpty)
+                                NeuInset(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 28),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Center(
+                                    child: Text(
+                                      'No matching tasks found',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                Column(
+                                  children: results.map((TaskItem task) {
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 14),
+                                      child: _SearchResultCard(
+                                        task: task,
+                                        onTap: () => _handleTaskTap(task),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      SafeArea(
+                        top: false,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 680),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
+                              child: BounceTap(
+                                scaleDown: 0.97,
+                                onTap: () => Navigator.of(context).pop(),
+                                child: Container(
+                                  width: double.infinity,
+                                  height: 52,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.limeSprout,
+                                    borderRadius: BorderRadius.circular(26),
+                                    boxShadow: NeuStyle.limeGlow(
+                                      offset: 3,
+                                      blur: 12,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Back to tasks',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -371,20 +387,29 @@ class _SearchFilterChip extends StatelessWidget {
       scaleDown: 0.95,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6C4CF1) : const Color(0xFFF2F2F7),
+          color: isSelected ? AppColors.limeSprout : NeuStyle.surface,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: isSelected
+              ? NeuStyle.limeGlow(offset: 2, blur: 8)
+              : NeuStyle.softRaised(offset: 3, blur: 7),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isSelected ? Colors.white : const Color(0xFF252134),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? AppColors.onPrimary : AppColors.textPrimary,
+            ),
           ),
         ),
       ),
@@ -395,12 +420,10 @@ class _SearchFilterChip extends StatelessWidget {
 class _SearchResultCard extends StatelessWidget {
   const _SearchResultCard({
     required this.task,
-    required this.badgeBg,
     required this.onTap,
   });
 
   final TaskItem task;
-  final Color badgeBg;
   final VoidCallback onTap;
 
   @override
@@ -408,30 +431,26 @@ class _SearchResultCard extends StatelessWidget {
     return BounceTap(
       scaleDown: 0.97,
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
+      child: NeuPanel(
+        shadowOffset: 4,
+        shadowBlur: 10,
+        borderRadius: BorderRadius.circular(20),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7F7FA),
-          borderRadius: BorderRadius.circular(18),
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Container(
+            NeuInset(
               width: 48,
               height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: task.priority.monogramBackground,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text(
-                task.monogram,
-                style: TextStyle(
-                  fontSize: task.monogram.length >= 3 ? 15 : 18,
-                  fontWeight: FontWeight.w600,
-                  color: task.priority.monogramForeground,
+              borderRadius: BorderRadius.circular(14),
+              child: Center(
+                child: Text(
+                  task.monogram,
+                  style: TextStyle(
+                    fontSize: task.monogram.length >= 3 ? 15 : 18,
+                    fontWeight: FontWeight.w700,
+                    color: task.priority.color,
+                  ),
                 ),
               ),
             ),
@@ -444,45 +463,43 @@ class _SearchResultCard extends StatelessWidget {
                     task.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF252134),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     task.deadlineSummary(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF746E82),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Container(
-                        height: 24,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: badgeBg,
-                          borderRadius: BorderRadius.circular(12),
+                      NeuInset(
+                        borderRadius: BorderRadius.circular(12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 4,
                         ),
                         child: Text(
                           task.status.label,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF6C4CF1),
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.limeSprout,
                           ),
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right_rounded,
                         size: 20,
-                        color: Color(0xFF6C4CF1),
+                        color: AppColors.limeSprout,
                       ),
                     ],
                   ),

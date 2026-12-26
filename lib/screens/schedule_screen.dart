@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/task_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_entrance.dart';
+import '../widgets/neu_components.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({
@@ -103,7 +104,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const FadeSlideIn(
+        FadeSlideIn(
           offset: Offset(0, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,24 +128,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         FadeSlideIn(
           delay: const Duration(milliseconds: 70),
           beginScale: 0.97,
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.border),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
+          child: NeuPanel(
+            padding: const EdgeInsets.all(18),
+            borderRadius: BorderRadius.circular(24),
+            shadowOffset: 6,
+            shadowBlur: 14,
             child: Column(
               children: <Widget>[
                 Row(
@@ -153,11 +145,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     BounceTap(
                       scaleDown: 0.86,
                       onTap: () => _changeMonth(-1),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
+                      child: NeuCircleButton(
+                        size: 36,
                         child: Icon(
                           Icons.chevron_left_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.limeSprout,
+                          size: 20,
                         ),
                       ),
                     ),
@@ -189,7 +182,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
                             key: ValueKey<String>(monthKey),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -201,17 +194,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     BounceTap(
                       scaleDown: 0.86,
                       onTap: () => _changeMonth(1),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
+                      child: NeuCircleButton(
+                        size: 36,
                         child: Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.limeSprout,
+                          size: 20,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(
                   children: weekdayLabels
                       .map(
@@ -219,7 +213,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           child: Center(
                             child: Text(
                               day,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
@@ -280,14 +274,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         Color? circleColor;
                         Color textColor = isCurrentMonth
                             ? AppColors.textPrimary
-                            : AppColors.textMuted;
+                            : AppColors.textMuted.withValues(alpha: 0.45);
 
                         if (taskOnDate != null) {
                           circleColor = taskOnDate.priority.color;
-                          textColor = Colors.white;
+                          textColor = AppColors.cardDarkText;
                         } else if (isSelected) {
-                          circleColor = AppColors.primary;
-                          textColor = Colors.white;
+                          circleColor = AppColors.limeSprout;
+                          textColor = AppColors.onPrimary;
                         }
 
                         return GestureDetector(
@@ -314,23 +308,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   shape: BoxShape.circle,
                                   border: isSelected && taskOnDate != null
                                       ? Border.all(
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.limeSprout,
                                           width: 2,
                                         )
                                       : null,
                                   boxShadow:
                                       (isSelected || taskOnDate != null) &&
                                               circleColor != null
-                                          ? <BoxShadow>[
-                                              BoxShadow(
-                                                color: circleColor.withValues(
-                                                  alpha:
-                                                      isSelected ? 0.38 : 0.22,
-                                                ),
-                                                blurRadius: isSelected ? 10 : 6,
-                                                offset: const Offset(0, 3),
-                                              ),
-                                            ]
+                                          ? NeuStyle.softRaised(
+                                              offset: 2,
+                                              blur: 6,
+                                            )
                                           : const <BoxShadow>[],
                                 ),
                                 child: Text(
@@ -356,14 +344,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         FadeSlideIn(
           delay: const Duration(milliseconds: 140),
           offset: const Offset(0, 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              const Text(
+              Text(
                 'Task deadlines',
                 style: TextStyle(
                   fontSize: 16,
@@ -376,17 +364,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 child: Text(
                   filterLabel,
                   key: ValueKey<String>(filterLabel),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    color: AppColors.limeSprout,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         AnimatedSize(
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
@@ -396,16 +384,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             child: monthTasks.isEmpty
-                ? Container(
+                ? NeuInset(
                     key: ValueKey<String>('empty_$filterLabel'),
-                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 24),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Center(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Center(
                       child: Text(
                         'No deadlines scheduled',
                         style: TextStyle(
@@ -424,7 +407,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         .entries
                         .map(
                           (MapEntry<int, TaskItem> entry) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: FadeSlideIn(
                               delay: Duration(milliseconds: 55 * entry.key),
                               duration: const Duration(milliseconds: 420),
@@ -454,43 +437,28 @@ class _DeadlineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return NeuPanel(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: BorderRadius.circular(20),
+      shadowOffset: 4,
+      shadowBlur: 10,
       child: Row(
         children: <Widget>[
           Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: task.priority.color,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: task.priority.color.withValues(alpha: 0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(13),
+              boxShadow: NeuStyle.softRaised(offset: 2, blur: 6),
             ),
             child: Text(
               '${task.dueDate.day}',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppColors.cardDarkText,
               ),
             ),
           ),
@@ -501,7 +469,7 @@ class _DeadlineCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   task.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -510,7 +478,7 @@ class _DeadlineCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   task.status.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -529,7 +497,7 @@ class _DeadlineCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppColors.cardDarkText,
               ),
             ),
           ),

@@ -1,46 +1,116 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_palette.dart';
+
+/// Dynamic Neumorphism color tokens synced with [ThemeController.current].
 class AppColors {
   AppColors._();
 
-  static const Color background = Color(0xFFF7F8FC);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFECEEF4);
+  static AppPalette get _p => ThemeController.current;
 
-  static const Color primary = Color(0xFF6338F5);
-  static const Color primaryDark = Color(0xFF5228E0);
-  static const Color primarySoft = Color(0xFFEDE8FE);
+  static Color get limeSprout => _p.accent;
+  static Color get limeSproutSoft => _p.divider;
+  static Color get freshCanopy => _p.surface;
+  static Color get canopyDeep => _p.surface;
+  static Color get canopyInset => _p.insetMid;
 
-  static const Color textPrimary = Color(0xFF181A20);
-  static const Color textSecondary = Color(0xFF7D8392);
-  static const Color textMuted = Color(0xFFB4B9C6);
+  // Dual Neumorphic shadow colors
+  static Color get neuLight => _p.shadowLight;
+  static Color get neuDark => _p.shadowDark;
 
-  static const Color highPriority = Color(0xFFFF6347);
-  static const Color highPrioritySoft = Color(0xFFFFEAE6);
+  static Color get background => _p.surface;
+  static Color get surface => _p.surface;
+  static Color get surfaceStrong => _p.surfaceRaisedTop;
+  static Color get border => _p.divider;
+  static Color get divider => _p.divider;
 
-  static const Color mediumPriority = Color(0xFFFFC837);
-  static const Color mediumPrioritySoft = Color(0xFFFFF5D6);
+  static Color get primary => _p.accent;
+  static Color get primaryDark => _p.accentDark;
+  static Color get primarySoft => _p.divider;
+  static Color get onPrimary => _p.onAccent;
 
-  static const Color lowPriority = Color(0xFF4EC264);
-  static const Color lowPrioritySoft = Color(0xFFE5F8E8);
+  static Color get textPrimary => _p.textPrimary;
+  static Color get textSecondary => _p.textSecondary;
+  static Color get textMuted => _p.textMuted;
+  static const Color cardDarkText = Color(0xFF1B271A);
+
+  static const Color highPriority = Color(0xFFFF7A6B);
+  static const Color highPrioritySoft = Color(0xFF3F3831);
+
+  static const Color mediumPriority = Color(0xFFFFD15C);
+  static const Color mediumPrioritySoft = Color(0xFF3F402E);
+
+  static const Color lowPriority = Color(0xFF6FD98B);
+  static const Color lowPrioritySoft = Color(0xFF2C4430);
 }
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme => buildTheme(ThemeController.current);
+
+  static ThemeData buildTheme(AppPalette p) {
+    final Brightness brightness = p.isDark ? Brightness.dark : Brightness.light;
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.background,
+      brightness: brightness,
+      scaffoldBackgroundColor: p.surface,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        surface: AppColors.surface,
+        seedColor: p.accent,
+        brightness: brightness,
+        primary: p.accent,
+        onPrimary: p.onAccent,
+        surface: p.surface,
+        onSurface: p.textPrimary,
+        error: AppColors.highPriority,
       ),
       fontFamily: 'Roboto',
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        foregroundColor: p.textPrimary,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: p.insetMid,
+        headerForegroundColor: p.accent,
+        dayForegroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? p.onAccent
+              : p.textPrimary,
+        ),
+        dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) =>
+              states.contains(WidgetState.selected) ? p.accent : null,
+        ),
+        todayForegroundColor: WidgetStatePropertyAll<Color>(p.accent),
+        todayBorder: BorderSide(color: p.accent),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: p.surface,
+        dialBackgroundColor: p.insetMid,
+        dialHandColor: p.accent,
+        hourMinuteColor: p.insetMid,
+        hourMinuteTextColor: p.accent,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: p.isDark ? p.surfaceRaisedTop : p.accent,
+        contentTextStyle: TextStyle(
+          color: p.isDark ? p.textPrimary : p.onAccent,
+          fontWeight: FontWeight.w500,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
       ),
     );
   }

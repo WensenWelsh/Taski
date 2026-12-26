@@ -31,22 +31,22 @@ extension TaskPriorityX on TaskPriority {
   Color get monogramBackground {
     switch (this) {
       case TaskPriority.high:
-        return const Color(0xFFFFE6E2);
+        return const Color(0x38FF7A6B);
       case TaskPriority.medium:
-        return const Color(0xFFFFF1D3);
+        return const Color(0x38FFD15C);
       case TaskPriority.low:
-        return const Color(0xFFE6F5E9);
+        return const Color(0x386FD98B);
     }
   }
 
   Color get monogramForeground {
     switch (this) {
       case TaskPriority.high:
-        return const Color(0xFF963B31);
+        return const Color(0xFFFFA399);
       case TaskPriority.medium:
-        return const Color(0xFF775100);
+        return const Color(0xFFFFDE85);
       case TaskPriority.low:
-        return const Color(0xFF267237);
+        return const Color(0xFF9DF2B2);
     }
   }
 
